@@ -41,7 +41,8 @@ internal class SessionLease(val state: AuthStateEntity, val epoch: Long) {
 
 class SessionExpiryCoordinator(private val dao: AuthDao,
     private val invalidateStored: suspend (String) -> Boolean = dao::invalidateSession,
-    private val holdDeparting: suspend (AuthStateEntity) -> Unit = {}) {
+    private val holdDeparting: suspend (AuthStateEntity) -> Unit = {},
+    private val quarantineActivities: suspend () -> Unit = {}) {
     private val mutex = Mutex()
     // Nonsecret instance discriminator: a reset in-memory epoch cannot revive persisted work.
     internal val workSessionInstance = UUID.randomUUID().toString()
@@ -57,6 +58,10 @@ class SessionExpiryCoordinator(private val dao: AuthDao,
     private var claimedSuccess = 0L
 
     internal fun owns(candidate: AuthDao): Boolean = dao === candidate
+
+    // The caller already owns the queue boundary, and may own this coordinator's mutex.
+    // Do not recursively acquire the session mutex here.
+    internal suspend fun quarantineActivityQueue() = quarantineActivities()
 
     private fun restoreMarker(current: AuthStateEntity?) {
         if (current?.reauthRequired == true && mutable.value.phase == RecoveryPhase.NORMAL)
@@ -230,8 +235,9 @@ class SessionExpiryCoordinator(private val dao: AuthDao,
         private val owners = WeakHashMap<AuthDao, WeakReference<SessionExpiryCoordinator>>()
         /** Bound once by Application; isolated in-memory clients have no production owner. */
         @Synchronized fun attach(dao: AuthDao, invalidate: suspend (String) -> Boolean = dao::invalidateSession,
-            holdDeparting: suspend (AuthStateEntity) -> Unit = {}): SessionExpiryCoordinator =
-            registeredFor(dao) ?: SessionExpiryCoordinator(dao, invalidate, holdDeparting).also { owners[dao] = WeakReference(it) }
+            holdDeparting: suspend (AuthStateEntity) -> Unit = {},
+            quarantineActivities: suspend () -> Unit = {}): SessionExpiryCoordinator =
+            registeredFor(dao) ?: SessionExpiryCoordinator(dao, invalidate, holdDeparting, quarantineActivities).also { owners[dao] = WeakReference(it) }
         @Synchronized fun registeredFor(dao: AuthDao): SessionExpiryCoordinator? = owners[dao]?.get()
     }
 }

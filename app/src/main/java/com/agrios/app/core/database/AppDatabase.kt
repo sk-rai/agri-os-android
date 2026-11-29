@@ -14,6 +14,8 @@ import com.agrios.app.data.local.dao.FarmerDao
 import com.agrios.app.data.local.dao.ParcelDao
 import com.agrios.app.data.local.dao.SoilProfileDao
 import com.agrios.app.data.local.dao.SelfProfileCacheDao
+import com.agrios.app.data.local.dao.QueuedActivityIntentDao
+import com.agrios.app.data.repository.QuarantineQueuedActivities
 import com.agrios.app.data.local.entity.*
 import com.agrios.app.core.auth.SessionExpiryCoordinator
 import com.agrios.app.core.sync.holdDepartingQueueRows
@@ -36,15 +38,17 @@ import com.agrios.app.core.sync.invalidateSessionWithQueueHold
         SelfProfileCacheFarmerEntity::class,
         SelfProfileCacheParcelEntity::class,
         SelfProfileCacheSoilEntity::class,
+        QueuedActivityIntentEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     // Bind before publishing the singleton, including a cold WorkManager start
     // which can precede Application.onCreate. In-memory test DBs remain explicit.
     val sessionExpiry: SessionExpiryCoordinator by lazy {
-        SessionExpiryCoordinator.attach(authDao(), this::invalidateExpiredSession, this::holdDepartingQueueOwner)
+        SessionExpiryCoordinator.attach(authDao(), this::invalidateExpiredSession, this::holdDepartingQueueOwner,
+            this::quarantineQueuedActivities)
     }
     abstract fun authDao(): AuthDao
     abstract fun geographyCacheDao(): GeographyCacheDao
@@ -53,17 +57,46 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun parcelDao(): ParcelDao
     abstract fun soilProfileDao(): SoilProfileDao
     internal abstract fun selfProfileCacheDao(): SelfProfileCacheDao
+    internal abstract fun queuedActivityIntentDao(): QueuedActivityIntentDao
+
+    internal suspend fun quarantineQueuedActivities() = withTransaction {
+        QuarantineQueuedActivities.run(queuedActivityIntentDao())
+    }
 
     suspend fun invalidateExpiredSession(expectedJwt: String): Boolean = withTransaction {
+        val departing = authDao().getAuthState()
+        if (departing?.isAuthenticated == true && departing.jwt == expectedJwt) {
+            QuarantineQueuedActivities.holdDeparting(queuedActivityIntentDao(), departing)
+        }
         invalidateSessionWithQueueHold(authDao(), syncQueueDao(), expectedJwt)
     }
 
     private suspend fun holdDepartingQueueOwner(departing: AuthStateEntity) = withTransaction {
         check(authDao().getAuthState() == departing) { "LOCAL_SESSION_OWNER_CHANGED" }
         holdDepartingQueueRows(syncQueueDao(), departing)
+        QuarantineQueuedActivities.holdDeparting(queuedActivityIntentDao(), departing)
     }
 
     companion object {
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE sync_queue ADD COLUMN activity_intent_id TEXT")
+                db.execSQL("CREATE UNIQUE INDEX index_sync_queue_activity_intent_id ON sync_queue(activity_intent_id)")
+                db.execSQL("""CREATE TABLE queued_activity_intents (
+                    activity_id TEXT NOT NULL, event_id TEXT NOT NULL,
+                    tenant_id TEXT NOT NULL, user_id TEXT NOT NULL,
+                    farmer_id TEXT NOT NULL, crop_cycle_id TEXT NOT NULL,
+                    requested_stage_id TEXT, requested_stage_code TEXT,
+                    intent_version TEXT NOT NULL, canonical_intent_text TEXT NOT NULL,
+                    intent_sha256 TEXT NOT NULL, event_wire_utf8 BLOB NOT NULL,
+                    disposition TEXT NOT NULL, dispatch_claim_id TEXT,
+                    diagnostic_code TEXT, accepted_outcome TEXT,
+                    PRIMARY KEY(activity_id))""")
+                db.execSQL("CREATE UNIQUE INDEX index_queued_activity_intents_event_id ON queued_activity_intents(event_id)")
+                db.execSQL("""CREATE INDEX index_queued_activity_intents_tenant_id_user_id_disposition
+                    ON queued_activity_intents(tenant_id, user_id, disposition)""")
+            }
+        }
         val MIGRATION_10_11 = object : Migration(10, 11) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -138,7 +171,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "agrios_local.db"
                 )
-                    .addMigrations(MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                    .addMigrations(MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                     .build()
                 instance.sessionExpiry
                 INSTANCE = instance

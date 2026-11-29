@@ -9,7 +9,8 @@ import androidx.room.PrimaryKey
     tableName = "sync_queue",
     indices = [
         Index(value = ["sync_status"]),
-        Index(value = ["priority", "created_at"])
+        Index(value = ["priority", "created_at"]),
+        Index(value = ["activity_intent_id"], unique = true)
     ]
 )
 data class SyncQueueEntity(
@@ -33,6 +34,7 @@ data class SyncQueueEntity(
     // Monotonic one-attempt hold. No restart/reauth/repair may clear it.
     @ColumnInfo(name = "dispatch_reserved", defaultValue = "0") val dispatchReserved: Boolean = false,
     @ColumnInfo(name = "dispatch_claim_id") val dispatchClaimId: String? = null,
+    @ColumnInfo(name = "activity_intent_id") val activityIntentId: String? = null,
 )
 
 enum class SyncStatus {

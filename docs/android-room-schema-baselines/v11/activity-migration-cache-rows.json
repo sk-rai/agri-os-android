@@ -1,0 +1,33 @@
+{
+  "self_profile_cache_farmer": [
+    {
+      "tenant_id": "fixture-tenant",
+      "user_id": "fixture-a",
+      "farmer_id": "fixture-cache-farmer",
+      "display_name": "cache:\u00e9:e\u0301:\u0000:\r\n:end",
+      "village_name_manual": null
+    }
+  ],
+  "self_profile_cache_parcel": [
+    {
+      "tenant_id": "fixture-tenant",
+      "user_id": "fixture-a",
+      "farmer_id": "fixture-cache-farmer",
+      "parcel_id": "fixture-cache-parcel",
+      "survey_number": "",
+      "reported_area_unit": " ",
+      "reported_area": 1.5
+    }
+  ],
+  "self_profile_cache_soil": [
+    {
+      "tenant_id": "fixture-tenant",
+      "user_id": "fixture-a",
+      "farmer_id": "fixture-cache-farmer",
+      "parcel_id": "fixture-cache-parcel",
+      "soil_profile_id": "fixture-cache-soil",
+      "soil_type_code": null,
+      "ph": 6.5
+    }
+  ]
+}

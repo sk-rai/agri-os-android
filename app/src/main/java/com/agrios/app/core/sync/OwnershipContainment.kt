@@ -27,9 +27,13 @@ fun QueueOwner.matchesSession(state: AuthStateEntity?): Boolean =
         tenantId == state.tenantId && userId == state.userId
 
 /** A reserved SYNCED row is settled, not held. SYNCING is held even after an old restart. */
-fun SyncQueueEntity.isOwnershipHeld(): Boolean = syncStatus == "SYNCING" || (dispatchReserved && syncStatus != "SYNCED")
+private fun SyncQueueEntity.hasActivityLink() = activityIntentId != null ||
+    entityType.trim().lowercase(java.util.Locale.ROOT) in setOf("crop_activity", "cropactivity")
 
-fun SyncQueueEntity.canDiscardLocally(): Boolean = !dispatchReserved && !isOwnershipHeld() &&
+fun SyncQueueEntity.isOwnershipHeld(): Boolean = syncStatus == "SYNCING" ||
+    (dispatchReserved && syncStatus != "SYNCED") || (hasActivityLink() && syncStatus != "SYNCED")
+
+fun SyncQueueEntity.canDiscardLocally(): Boolean = !hasActivityLink() && !dispatchReserved && !isOwnershipHeld() &&
     !originTenantId.isNullOrBlank() && !originUserId.isNullOrBlank() && syncStatus in setOf("FAILED", "CONFLICTED")
 
 data class OwnerQueueSummary(

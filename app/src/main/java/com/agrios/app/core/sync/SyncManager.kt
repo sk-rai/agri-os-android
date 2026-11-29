@@ -40,17 +40,22 @@ class SyncManager(
         private const val BATCH_SIZE = 10
     }
 
+    private suspend fun recoverQueue() {
+        authDao?.let { SessionExpiryCoordinator.registeredFor(it) }?.quarantineActivityQueue()
+        syncQueueDao.recoverInterruptedSubmissions()
+    }
+
     /**
      * Process pending sync queue. Call from WorkManager or on connectivity restore.
      * Returns number of items successfully synced.
      */
     suspend fun processQueue(drainFollowUps: Boolean = true): SyncResult = singleFlight.run(
-        syncQueueDao, { syncQueueDao.recoverInterruptedSubmissions() }
+        syncQueueDao, { recoverQueue() }
     ) { processQueueLocked(drainFollowUps) }
 
     /** Startup repair and the drain must not race a manual/other worker drain. */
     suspend fun processScheduledQueue(beforeDrain: suspend () -> Unit): SyncResult = singleFlight.run(
-        syncQueueDao, { syncQueueDao.recoverInterruptedSubmissions() }
+        syncQueueDao, { recoverQueue() }
     ) {
         beforeDrain()
         fixAndRetryFailedItemsLocked()
@@ -68,7 +73,7 @@ class SyncManager(
         return singleFlight.runAdmitted(syncQueueDao, admit = { needsRecovery ->
             owner.withCurrentLease(admission.selected) {
                 if (!mayStart()) false else {
-                    if (needsRecovery) syncQueueDao.recoverInterruptedSubmissions()
+                    if (needsRecovery) recoverQueue()
                     true
                 }
             } == true
@@ -335,7 +340,7 @@ class SyncManager(
      * Returns the number of items reset for retry.
      */
     suspend fun fixAndRetryFailedItems(): Int = singleFlight.run(
-        syncQueueDao, { syncQueueDao.recoverInterruptedSubmissions() }
+        syncQueueDao, { recoverQueue() }
     ) { fixAndRetryFailedItemsLocked() }
 
     private suspend fun fixAndRetryFailedItemsLocked(): Int {
