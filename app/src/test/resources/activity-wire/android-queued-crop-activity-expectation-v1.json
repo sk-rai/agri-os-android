@@ -1,0 +1,126 @@
+{
+  "worksheet_version": "android_queued_crop_activity_expectation.v1",
+  "pinned_backend_commit": "ee522f68ce68fa18d88b729accda73160ab24c48",
+  "fixture": "android_queued_crop_activity_v1",
+  "authenticated_context": {
+    "tenant_id": "00000000-0000-0000-0000-000000000010",
+    "actor_id": "00000000-0000-0000-0000-000000000011",
+    "wire_members": false,
+    "description": "Synthetic authenticated context included in canonical intent, not in the eight-member event wire."
+  },
+  "producer_profile": {
+    "event_member_count": 8,
+    "event_member_order": [
+      "event_id",
+      "entity_type",
+      "entity_id",
+      "operation",
+      "payload",
+      "version",
+      "dependency_ids",
+      "metadata"
+    ],
+    "payload_member_count": 30,
+    "payload_member_order": [
+      "activity_id",
+      "activity_type",
+      "input_code",
+      "input_name",
+      "requested_stage_id",
+      "requested_stage_code",
+      "quantity",
+      "quantity_unit",
+      "area_applied",
+      "area_unit",
+      "input_rule_id",
+      "product_id",
+      "product_code",
+      "package_id",
+      "package_sku",
+      "recommended_quantity",
+      "recommended_quantity_unit",
+      "actual_quantity",
+      "actual_quantity_unit",
+      "dosage_variance_reason",
+      "cost_amount",
+      "cost_currency",
+      "activity_date",
+      "gps_lat",
+      "gps_lng",
+      "notes",
+      "irrigation_source",
+      "duration_hours",
+      "farmer_id",
+      "crop_cycle_id"
+    ],
+    "entity_type": "crop_activity",
+    "operation": "CREATE",
+    "metadata": {},
+    "cost_currency": "INR",
+    "dependency_rule": "Ordered duplicate dependencies are permitted. After the event is frozen, changing order or multiplicity changes the intent and is prohibited.",
+    "dependency_ids": [
+      "00000000-0000-0000-0000-000000000016",
+      "00000000-0000-0000-0000-000000000016",
+      "00000000-0000-0000-0000-000000000017"
+    ],
+    "input_name_codepoints": [
+      "U+0043",
+      "U+0061",
+      "U+0066",
+      "U+0065",
+      "U+0301",
+      "U+0020",
+      "U+1F600"
+    ]
+  },
+  "artifacts": {
+    "wire": {
+      "encoding": "base64",
+      "decoded_media_type": "application/json",
+      "decoded_charset": "utf-8",
+      "utf8_byte_length": 1251,
+      "sha256": "3e23b0fd8cf419661207a652ecf3379c7b74aa72a2bbd658f3fa1b943313cdd7",
+      "base64": "eyJldmVudF9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNSIsImVudGl0eV90eXBlIjoiY3JvcF9hY3Rpdml0eSIsImVudGl0eV9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNCIsIm9wZXJhdGlvbiI6IkNSRUFURSIsInBheWxvYWQiOnsiYWN0aXZpdHlfaWQiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTQiLCJhY3Rpdml0eV90eXBlIjoiSVJSSUdBVElPTiIsImlucHV0X2NvZGUiOiJXQVRFUl9QVU1QIiwiaW5wdXRfbmFtZSI6IkNhZmXMgSDwn5iAIiwicmVxdWVzdGVkX3N0YWdlX2lkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE4IiwicmVxdWVzdGVkX3N0YWdlX2NvZGUiOiJOVVJTRVJZX1NUQUdFIiwicXVhbnRpdHkiOiIxIiwicXVhbnRpdHlfdW5pdCI6IkxJVFJFIiwiYXJlYV9hcHBsaWVkIjoiOTk5OTk5OTkuOTkiLCJhcmVhX3VuaXQiOiJBQ1JFIiwiaW5wdXRfcnVsZV9pZCI6bnVsbCwicHJvZHVjdF9pZCI6bnVsbCwicHJvZHVjdF9jb2RlIjpudWxsLCJwYWNrYWdlX2lkIjpudWxsLCJwYWNrYWdlX3NrdSI6bnVsbCwicmVjb21tZW5kZWRfcXVhbnRpdHkiOiI5OTk5OTk5OTkuOTk5IiwicmVjb21tZW5kZWRfcXVhbnRpdHlfdW5pdCI6IkxJVFJFIiwiYWN0dWFsX3F1YW50aXR5IjoiMC4wMDEiLCJhY3R1YWxfcXVhbnRpdHlfdW5pdCI6IkxJVFJFIiwiZG9zYWdlX3ZhcmlhbmNlX3JlYXNvbiI6bnVsbCwiY29zdF9hbW91bnQiOiI5OTk5OTk5OTk5Ljk5IiwiY29zdF9jdXJyZW5jeSI6IklOUiIsImFjdGl2aXR5X2RhdGUiOiIyMDI2LTExLTE3IiwiZ3BzX2xhdCI6IjkwIiwiZ3BzX2xuZyI6Ii0xODAiLCJub3RlcyI6InF1b3RlIFwiIHNsYXNoIFxcIG5ld2xpbmVcbiBkZWNvbXBvc2VkIGXMgSBzdXBwbGVtZW50YXJ5IPCfmIAiLCJpcnJpZ2F0aW9uX3NvdXJjZSI6IkNBTkFMX0VBU1QiLCJkdXJhdGlvbl9ob3VycyI6IjAiLCJmYXJtZXJfaWQiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTIiLCJjcm9wX2N5Y2xlX2lkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDEzIn0sInZlcnNpb24iOjEsImRlcGVuZGVuY3lfaWRzIjpbIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNiIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNiIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNyJdLCJtZXRhZGF0YSI6e319"
+    },
+    "tagged_envelope": {
+      "encoding": "base64",
+      "decoded_media_type": "application/json",
+      "decoded_charset": "utf-8",
+      "utf8_byte_length": 1773,
+      "sha256": "57a8c3a08edcef3b6978d74b155d57c678db64e9813d692ab5fcd3105e07734b",
+      "base64": "WyJzeW5jX2VudmVsb3BlLnYxIixbIm9iamVjdCIsW1siZGVwZW5kZW5jeV9pZHMiLFsiYXJyYXkiLFtbInN0cmluZyIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNiJdLFsic3RyaW5nIiwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE2Il0sWyJzdHJpbmciLCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTciXV1dXSxbImVudGl0eV9pZCIsWyJzdHJpbmciLCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTQiXV0sWyJlbnRpdHlfdHlwZSIsWyJzdHJpbmciLCJjcm9wX2FjdGl2aXR5Il1dLFsiZXZlbnRfaWQiLFsic3RyaW5nIiwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE1Il1dLFsibWV0YWRhdGEiLFsib2JqZWN0IixbXV1dLFsib3BlcmF0aW9uIixbInN0cmluZyIsIkNSRUFURSJdXSxbInBheWxvYWQiLFsib2JqZWN0IixbWyJhY3Rpdml0eV9kYXRlIixbInN0cmluZyIsIjIwMjYtMTEtMTciXV0sWyJhY3Rpdml0eV9pZCIsWyJzdHJpbmciLCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTQiXV0sWyJhY3Rpdml0eV90eXBlIixbInN0cmluZyIsIklSUklHQVRJT04iXV0sWyJhY3R1YWxfcXVhbnRpdHkiLFsic3RyaW5nIiwiMC4wMDEiXV0sWyJhY3R1YWxfcXVhbnRpdHlfdW5pdCIsWyJzdHJpbmciLCJMSVRSRSJdXSxbImFyZWFfYXBwbGllZCIsWyJzdHJpbmciLCI5OTk5OTk5OS45OSJdXSxbImFyZWFfdW5pdCIsWyJzdHJpbmciLCJBQ1JFIl1dLFsiY29zdF9hbW91bnQiLFsic3RyaW5nIiwiOTk5OTk5OTk5OS45OSJdXSxbImNvc3RfY3VycmVuY3kiLFsic3RyaW5nIiwiSU5SIl1dLFsiY3JvcF9jeWNsZV9pZCIsWyJzdHJpbmciLCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTMiXV0sWyJkb3NhZ2VfdmFyaWFuY2VfcmVhc29uIixbIm51bGwiXV0sWyJkdXJhdGlvbl9ob3VycyIsWyJzdHJpbmciLCIwIl1dLFsiZmFybWVyX2lkIixbInN0cmluZyIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxMiJdXSxbImdwc19sYXQiLFsic3RyaW5nIiwiOTAiXV0sWyJncHNfbG5nIixbInN0cmluZyIsIi0xODAiXV0sWyJpbnB1dF9jb2RlIixbInN0cmluZyIsIldBVEVSX1BVTVAiXV0sWyJpbnB1dF9uYW1lIixbInN0cmluZyIsIkNhZmXMgSDwn5iAIl1dLFsiaW5wdXRfcnVsZV9pZCIsWyJudWxsIl1dLFsiaXJyaWdhdGlvbl9zb3VyY2UiLFsic3RyaW5nIiwiQ0FOQUxfRUFTVCJdXSxbIm5vdGVzIixbInN0cmluZyIsInF1b3RlIFwiIHNsYXNoIFxcIG5ld2xpbmVcbiBkZWNvbXBvc2VkIGXMgSBzdXBwbGVtZW50YXJ5IPCfmIAiXV0sWyJwYWNrYWdlX2lkIixbIm51bGwiXV0sWyJwYWNrYWdlX3NrdSIsWyJudWxsIl1dLFsicHJvZHVjdF9jb2RlIixbIm51bGwiXV0sWyJwcm9kdWN0X2lkIixbIm51bGwiXV0sWyJxdWFudGl0eSIsWyJzdHJpbmciLCIxIl1dLFsicXVhbnRpdHlfdW5pdCIsWyJzdHJpbmciLCJMSVRSRSJdXSxbInJlY29tbWVuZGVkX3F1YW50aXR5IixbInN0cmluZyIsIjk5OTk5OTk5OS45OTkiXV0sWyJyZWNvbW1lbmRlZF9xdWFudGl0eV91bml0IixbInN0cmluZyIsIkxJVFJFIl1dLFsicmVxdWVzdGVkX3N0YWdlX2NvZGUiLFsic3RyaW5nIiwiTlVSU0VSWV9TVEFHRSJdXSxbInJlcXVlc3RlZF9zdGFnZV9pZCIsWyJzdHJpbmciLCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTgiXV1dXV0sWyJ2ZXJzaW9uIixbIm51bWJlciIsIjEiLCIxIl1dXV1d"
+    },
+    "canonical_intent": {
+      "encoding": "base64",
+      "decoded_media_type": "application/json",
+      "decoded_charset": "utf-8",
+      "utf8_byte_length": 3379,
+      "sha256": "6510c213d62606cf90002a347d51edbe99c7423d1fe82304b4064f3d0bf34e80",
+      "base64": "eyJhY3Rpdml0eV9kYXRlIjoiMjAyNi0xMS0xNyIsImFjdGl2aXR5X2lkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE0IiwiYWN0aXZpdHlfdHlwZSI6IklSUklHQVRJT04iLCJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxMSIsImFjdHVhbF9xdWFudGl0eSI6IjAuMDAxIiwiYWN0dWFsX3F1YW50aXR5X3VuaXQiOiJMSVRSRSIsImFyZWFfYXBwbGllZCI6Ijk5OTk5OTk5Ljk5IiwiYXJlYV91bml0IjoiQUNSRSIsImNsaWVudF92ZXJzaW9uIjoxLCJjb3N0X2Ftb3VudCI6Ijk5OTk5OTk5OTkuOTkiLCJjb3N0X2N1cnJlbmN5IjoiSU5SIiwiY3JvcF9jeWNsZV9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxMyIsImRlcGVuZGVuY3lfaWRzIjpbIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNiIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNiIsIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNyJdLCJkb3NhZ2VfdmFyaWFuY2VfcmVhc29uIjpudWxsLCJkdXJhdGlvbl9ob3VycyI6IjAiLCJlbnRpdHlfdHlwZSI6ImNyb3BfYWN0aXZpdHkiLCJldmVudF9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNSIsImZhcm1lcl9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxMiIsImdwc19sYXQiOiI5MCIsImdwc19sbmciOiItMTgwIiwiaW5wdXRfY29kZSI6IldBVEVSX1BVTVAiLCJpbnB1dF9uYW1lIjoiQ2Fmw6kg8J+YgCIsImlucHV0X3J1bGVfaWQiOm51bGwsImludGVudF92ZXJzaW9uIjoiY3JvcF9hY3Rpdml0eV9pbnRlbnQudjEiLCJpcnJpZ2F0aW9uX3NvdXJjZSI6IkNBTkFMX0VBU1QiLCJub3RlcyI6InF1b3RlIFwiIHNsYXNoIFxcIG5ld2xpbmVcbiBkZWNvbXBvc2VkIMOpIHN1cHBsZW1lbnRhcnkg8J+YgCIsIm9wZXJhdGlvbiI6IkNSRUFURSIsIm9yaWdpbl9raW5kIjoiU1lOQyIsInBhY2thZ2VfaWQiOm51bGwsInBhY2thZ2Vfc2t1IjpudWxsLCJwcm9kdWN0X2NvZGUiOm51bGwsInByb2R1Y3RfaWQiOm51bGwsInF1YW50aXR5IjoiMSIsInF1YW50aXR5X3VuaXQiOiJMSVRSRSIsInJlY29tbWVuZGVkX3F1YW50aXR5IjoiOTk5OTk5OTk5Ljk5OSIsInJlY29tbWVuZGVkX3F1YW50aXR5X3VuaXQiOiJMSVRSRSIsInJlcXVlc3RlZF9zdGFnZV9jb2RlIjoiTlVSU0VSWV9TVEFHRSIsInJlcXVlc3RlZF9zdGFnZV9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxOCIsInN5bmNfZW52ZWxvcGVfY2Fub25pY2FsIjoiW1wic3luY19lbnZlbG9wZS52MVwiLFtcIm9iamVjdFwiLFtbXCJkZXBlbmRlbmN5X2lkc1wiLFtcImFycmF5XCIsW1tcInN0cmluZ1wiLFwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE2XCJdLFtcInN0cmluZ1wiLFwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE2XCJdLFtcInN0cmluZ1wiLFwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE3XCJdXV1dLFtcImVudGl0eV9pZFwiLFtcInN0cmluZ1wiLFwiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDE0XCJdXSxbXCJlbnRpdHlfdHlwZVwiLFtcInN0cmluZ1wiLFwiY3JvcF9hY3Rpdml0eVwiXV0sW1wiZXZlbnRfaWRcIixbXCJzdHJpbmdcIixcIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxNVwiXV0sW1wibWV0YWRhdGFcIixbXCJvYmplY3RcIixbXV1dLFtcIm9wZXJhdGlvblwiLFtcInN0cmluZ1wiLFwiQ1JFQVRFXCJdXSxbXCJwYXlsb2FkXCIsW1wib2JqZWN0XCIsW1tcImFjdGl2aXR5X2RhdGVcIixbXCJzdHJpbmdcIixcIjIwMjYtMTEtMTdcIl1dLFtcImFjdGl2aXR5X2lkXCIsW1wic3RyaW5nXCIsXCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTRcIl1dLFtcImFjdGl2aXR5X3R5cGVcIixbXCJzdHJpbmdcIixcIklSUklHQVRJT05cIl1dLFtcImFjdHVhbF9xdWFudGl0eVwiLFtcInN0cmluZ1wiLFwiMC4wMDFcIl1dLFtcImFjdHVhbF9xdWFudGl0eV91bml0XCIsW1wic3RyaW5nXCIsXCJMSVRSRVwiXV0sW1wiYXJlYV9hcHBsaWVkXCIsW1wic3RyaW5nXCIsXCI5OTk5OTk5OS45OVwiXV0sW1wiYXJlYV91bml0XCIsW1wic3RyaW5nXCIsXCJBQ1JFXCJdXSxbXCJjb3N0X2Ftb3VudFwiLFtcInN0cmluZ1wiLFwiOTk5OTk5OTk5OS45OVwiXV0sW1wiY29zdF9jdXJyZW5jeVwiLFtcInN0cmluZ1wiLFwiSU5SXCJdXSxbXCJjcm9wX2N5Y2xlX2lkXCIsW1wic3RyaW5nXCIsXCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTNcIl1dLFtcImRvc2FnZV92YXJpYW5jZV9yZWFzb25cIixbXCJudWxsXCJdXSxbXCJkdXJhdGlvbl9ob3Vyc1wiLFtcInN0cmluZ1wiLFwiMFwiXV0sW1wiZmFybWVyX2lkXCIsW1wic3RyaW5nXCIsXCIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTJcIl1dLFtcImdwc19sYXRcIixbXCJzdHJpbmdcIixcIjkwXCJdXSxbXCJncHNfbG5nXCIsW1wic3RyaW5nXCIsXCItMTgwXCJdXSxbXCJpbnB1dF9jb2RlXCIsW1wic3RyaW5nXCIsXCJXQVRFUl9QVU1QXCJdXSxbXCJpbnB1dF9uYW1lXCIsW1wic3RyaW5nXCIsXCJDYWZlzIEg8J+YgFwiXV0sW1wiaW5wdXRfcnVsZV9pZFwiLFtcIm51bGxcIl1dLFtcImlycmlnYXRpb25fc291cmNlXCIsW1wic3RyaW5nXCIsXCJDQU5BTF9FQVNUXCJdXSxbXCJub3Rlc1wiLFtcInN0cmluZ1wiLFwicXVvdGUgXFxcIiBzbGFzaCBcXFxcIG5ld2xpbmVcXG4gZGVjb21wb3NlZCBlzIEgc3VwcGxlbWVudGFyeSDwn5iAXCJdXSxbXCJwYWNrYWdlX2lkXCIsW1wibnVsbFwiXV0sW1wicGFja2FnZV9za3VcIixbXCJudWxsXCJdXSxbXCJwcm9kdWN0X2NvZGVcIixbXCJudWxsXCJdXSxbXCJwcm9kdWN0X2lkXCIsW1wibnVsbFwiXV0sW1wicXVhbnRpdHlcIixbXCJzdHJpbmdcIixcIjFcIl1dLFtcInF1YW50aXR5X3VuaXRcIixbXCJzdHJpbmdcIixcIkxJVFJFXCJdXSxbXCJyZWNvbW1lbmRlZF9xdWFudGl0eVwiLFtcInN0cmluZ1wiLFwiOTk5OTk5OTk5Ljk5OVwiXV0sW1wicmVjb21tZW5kZWRfcXVhbnRpdHlfdW5pdFwiLFtcInN0cmluZ1wiLFwiTElUUkVcIl1dLFtcInJlcXVlc3RlZF9zdGFnZV9jb2RlXCIsW1wic3RyaW5nXCIsXCJOVVJTRVJZX1NUQUdFXCJdXSxbXCJyZXF1ZXN0ZWRfc3RhZ2VfaWRcIixbXCJzdHJpbmdcIixcIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAxOFwiXV1dXV0sW1widmVyc2lvblwiLFtcIm51bWJlclwiLFwiMVwiLFwiMVwiXV1dXV0iLCJ0ZW5hbnRfaWQiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTAifQ=="
+    }
+  },
+  "backend_only_variants_not_permitted_for_android": [
+    "omitted or null cost_currency",
+    "entity aliases or case variants",
+    "omitted payload members relying on backend defaults",
+    "nonempty metadata",
+    "decimal JSON numbers instead of canonical decimal strings",
+    "signed-zero, exponent, leading-zero, or otherwise noncanonical decimal strings",
+    "unnormalized code fields"
+  ],
+  "unicode_runtime_limit": {
+    "calculation_python": "3.14.6",
+    "calculation_unicode_database": "16.0.0",
+    "project_modules_imported": false,
+    "statement": "This fixture does not establish unrestricted normalization, uppercasing, or whitespace parity for arbitrary Unicode characters or other runtime Unicode database versions."
+  },
+  "validation": {
+    "base64_strict": true,
+    "utf8_strict": true,
+    "json_valid": true,
+    "declared_lengths_match": true,
+    "declared_sha256_match": true,
+    "canonical_embedded_tagged_envelope_exact_match": true,
+    "wire_and_tagged_identity_unchanged_from_previous_worksheet": true
+  }
+}
