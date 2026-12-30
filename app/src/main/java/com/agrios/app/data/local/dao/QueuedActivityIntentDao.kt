@@ -34,6 +34,23 @@ internal interface QueuedActivityIntentDao {
     @Insert suspend fun insertIntent(intent: QueuedActivityIntentEntity): Long
     @Insert suspend fun insertQueue(queue: SyncQueueEntity): Long
 
+    // Original-owner admission happens in SQL, before a retained record is materialized.
+    @Query("""SELECT * FROM queued_activity_intents WHERE tenant_id=:tenant AND user_id=:user
+        AND (activity_id=:activity OR event_id=:event) ORDER BY event_id""")
+    suspend fun capturedIntents(tenant: String, user: String, activity: String, event: String): List<QueuedActivityIntentEntity>
+
+    @Query("""SELECT * FROM sync_queue WHERE origin_tenant_id=:tenant AND origin_user_id=:user
+        AND (event_id=:event OR activity_intent_id=:activity) ORDER BY event_id""")
+    suspend fun capturedQueues(tenant: String, user: String, activity: String, event: String): List<SyncQueueEntity>
+
+    @Query("SELECT * FROM queued_activity_intents WHERE tenant_id=:tenant AND user_id=:user ORDER BY event_id")
+    suspend fun ownerIntents(tenant: String, user: String): List<QueuedActivityIntentEntity>
+
+    @Query("""SELECT * FROM sync_queue WHERE origin_tenant_id=:tenant AND origin_user_id=:user AND
+        (activity_intent_id IS NOT NULL OR lower(trim(entity_type)) IN ('crop_activity','cropactivity')
+        OR EXISTS (SELECT 1 FROM queued_activity_intents i WHERE i.event_id=sync_queue.event_id)) ORDER BY event_id""")
+    suspend fun ownerQueues(tenant: String, user: String): List<SyncQueueEntity>
+
     @Query("SELECT changes()")
     suspend fun lastChangeCount(): Int
 

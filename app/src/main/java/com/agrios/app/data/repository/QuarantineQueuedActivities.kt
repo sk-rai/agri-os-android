@@ -14,6 +14,70 @@ internal object QuarantineQueuedActivities {
     suspend fun holdDeparting(dao: QueuedActivityIntentDao, state: AuthStateEntity) =
         quarantine(dao, state, null, null, null)
 
+    /** Original-owner targeted maintenance. Caller owns a Room transaction and queue lock. */
+    suspend fun captured(dao: QueuedActivityIntentDao, proof: ActivityProofVerifier, rows: List<ActivityPair>) {
+        check(rows.isNotEmpty() && rows.map { it.queue.eventId }.toSet().size == rows.size) { "ACTIVITY_CAPTURE_INVALID" }
+        for (attempt in rows) {
+            val a = attempt.intent
+            val original = attempt.queue
+            check(original.dispatchReserved && original.syncStatus == "SYNCING" &&
+                a.disposition == "IN_FLIGHT" && !a.dispatchClaimId.isNullOrBlank() &&
+                original.dispatchClaimId == a.dispatchClaimId && original.eventId == a.eventId &&
+                original.activityIntentId == a.activityId && original.originTenantId == a.tenantId &&
+                original.originUserId == a.userId) { "ACTIVITY_CAPTURE_INVALID" }
+            // OR lookups discover private collisions; sharing one identifier is NOT write authority.
+            // Intent writes require BOTH captured immutable identities. Queue writes require the
+            // original primary event plus original entity identity; its linkage itself may be damaged.
+            // Partial matches (including independently valid same-owner terminal pairs) stay untouched.
+            val intents = dao.capturedIntents(a.tenantId, a.userId, a.activityId, a.eventId)
+                .filter { it.activityId == a.activityId && it.eventId == a.eventId }
+            val queues = dao.capturedQueues(a.tenantId, a.userId, a.activityId, a.eventId)
+                .filter { it.eventId == original.eventId && it.entityId == original.entityId }
+            val i = intents.singleOrNull()
+            val q = queues.singleOrNull()
+            val immutable = i != null && q != null &&
+                i.copy(disposition = a.disposition, diagnosticCode = a.diagnosticCode,
+                    acceptedOutcome = a.acceptedOutcome).sameSnapshot(a) &&
+                q.copy(syncStatus = original.syncStatus, lastError = original.lastError) == original &&
+                proof.verifies(q, i)
+            val terminal = immutable && i != null && q != null && when (i.disposition) {
+                "SYNCED" -> q.syncStatus == "SYNCED" && i.diagnosticCode == null && q.lastError == null &&
+                    i.acceptedOutcome in setOf("COMMITTED", "EXACT_REPLAY")
+                "UNCERTAIN_HELD", "REJECTED_HELD", "CONFLICT_HELD" -> {
+                    val status = when (i.disposition) { "REJECTED_HELD" -> "FAILED"; "CONFLICT_HELD" -> "CONFLICTED"; else -> "SYNCING" }
+                    q.syncStatus == status && i.diagnosticCode == "ACTIVITY_${i.disposition}" &&
+                        q.lastError == i.diagnosticCode && i.acceptedOutcome == null
+                }
+                else -> false
+            }
+            if (terminal) continue // Includes commit-success/caller-cancel races.
+            val exact = i?.sameSnapshot(a) == true && q == original && proof.verifies(original, a)
+            val next = if (exact) "UNCERTAIN_HELD" else "INTEGRITY_HELD"
+            val code = "ACTIVITY_$next"
+            for (retained in intents) {
+                check(retained.activityId == a.activityId && retained.eventId == a.eventId &&
+                    retained.tenantId == a.tenantId && retained.userId == a.userId) { "ACTIVITY_CAPTURE_INELIGIBLE" }
+                // An existing protective integrity hold is not downgraded or asserted as proof.
+                if (retained.disposition == "INTEGRITY_HELD" && retained.diagnosticCode == "ACTIVITY_INTEGRITY_HELD") continue
+                check(dao.capturedIntents(a.tenantId, a.userId, a.activityId, a.eventId)
+                    .singleOrNull { it.activityId == retained.activityId }?.sameSnapshot(retained) == true) { "ACTIVITY_CAPTURE_CHANGED" }
+                check(dao.holdIntent(retained.activityId, retained.eventId, retained.tenantId, retained.userId,
+                    retained.disposition, retained.dispatchClaimId, next, code) == 1) { "ACTIVITY_CAPTURE_CHANGED" }
+            }
+            for (retained in queues) {
+                check(retained.eventId == original.eventId && retained.entityId == original.entityId &&
+                    retained.originTenantId == a.tenantId && retained.originUserId == a.userId) { "ACTIVITY_CAPTURE_INELIGIBLE" }
+                val queueCode = if (intents.any { it.disposition == "INTEGRITY_HELD" }) "ACTIVITY_INTEGRITY_HELD" else code
+                if (retained.dispatchReserved && retained.lastError == queueCode) continue
+                check(dao.capturedQueues(a.tenantId, a.userId, a.activityId, a.eventId)
+                    .singleOrNull { it.eventId == retained.eventId } == retained) { "ACTIVITY_CAPTURE_CHANGED" }
+                check(dao.holdQueue(retained.eventId, retained.activityIntentId, retained.originTenantId,
+                    retained.originUserId, retained.syncStatus, retained.dispatchClaimId,
+                    retained.dispatchReserved, true, queueCode) == 1) { "ACTIVITY_CAPTURE_CHANGED" }
+            }
+        }
+    }
+
     private suspend fun quarantine(dao: QueuedActivityIntentDao, departing: AuthStateEntity?, proof: ActivityProofVerifier?,
         events: Set<String>?, activities: Set<String>?) {
         val intents = dao.scanIntents().filter { events == null || it.eventId in events || activities?.contains(it.activityId) == true }

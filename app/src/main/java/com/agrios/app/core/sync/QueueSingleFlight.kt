@@ -31,6 +31,9 @@ class QueueSingleFlight {
         block()
     }
 
+    /** Activity-only lock. Deliberately neither reads nor writes generic recovery bookkeeping. */
+    internal suspend fun <T> lockedActivity(block: suspend () -> T): T = mutex.withLock { block() }
+
     companion object { val applicationQueue = QueueSingleFlight() }
 }
 

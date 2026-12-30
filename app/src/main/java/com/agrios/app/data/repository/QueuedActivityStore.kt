@@ -59,11 +59,13 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
     private fun owned(origin: QueueDispatchLease, pair: ActivityPair): Boolean =
         pair.intent.tenantId == origin.selected.state.tenantId && pair.intent.userId == origin.selected.state.userId
 
-    private suspend fun unchanged(pair: ActivityPair) {
+    private suspend fun unchanged(pair: ActivityPair, ownerOnly: Boolean = false) {
         val dao = db.queuedActivityIntentDao()
         val i = pair.intent
-        val intents = dao.collisions(i.activityId, i.eventId)
-        val queues = dao.queueCollisions(i.activityId, i.eventId)
+        val intents = if (ownerOnly) dao.capturedIntents(i.tenantId, i.userId, i.activityId, i.eventId)
+            else dao.collisions(i.activityId, i.eventId)
+        val queues = if (ownerOnly) dao.capturedQueues(i.tenantId, i.userId, i.activityId, i.eventId)
+            else dao.queueCollisions(i.activityId, i.eventId)
         requireStorage(intents.size == 1 && intents.single().sameSnapshot(i) && queues == listOf(pair.queue))
     }
 
@@ -100,8 +102,10 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
     suspend fun select(origin: QueueDispatchLease, now: Long, limit: Int): List<ActivityPair> = guarded(origin) {
         requireStorage(limit in 1..20)
         val dao = db.queuedActivityIntentDao()
-        val intents = dao.scanIntents().associateBy { it.eventId }
-        dao.scanActivityQueue().mapNotNull { q ->
+        val tenant = origin.selected.state.tenantId ?: throw ActivityStorageRejected()
+        val user = origin.selected.state.userId ?: throw ActivityStorageRejected()
+        val intents = dao.ownerIntents(tenant, user).associateBy { it.eventId }
+        dao.ownerQueues(tenant, user).mapNotNull { q ->
             val i = intents[q.eventId] ?: return@mapNotNull null
             val pair = ActivityPair(q, i)
             pair.takeIf { owned(origin, it) && verified(it) && i.disposition == "PENDING" &&
@@ -114,7 +118,8 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
     }
 
     /** Caller supplies one immutable whole batch. Nothing is returned as reserved on partial failure. */
-    suspend fun reserve(origin: QueueDispatchLease, rows: List<ActivityPair>, claim: String, now: Long): List<ActivityPair> {
+    suspend fun reserve(origin: QueueDispatchLease, rows: List<ActivityPair>, claim: String, now: Long,
+        beforeCommit: suspend () -> Unit = {}): List<ActivityPair> {
         val batch = rows.map { ActivityPair(it.queue, it.intent) }
         return guarded(origin) {
             requireStorage(uuid(claim) && batch.isNotEmpty() &&
@@ -131,8 +136,10 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
                 requireStorage(dao.reserveIntent(i.activityId, i.eventId, i.tenantId, i.userId, claim) == 1)
                 requireStorage(dao.reserveQueue(i.activityId, i.eventId, i.tenantId, i.userId, claim, now) == 1)
             }
-            batch.map { ActivityPair(it.queue.copy(syncStatus = "SYNCING", dispatchReserved = true, dispatchClaimId = claim),
+            val reserved = batch.map { ActivityPair(it.queue.copy(syncStatus = "SYNCING", dispatchReserved = true, dispatchClaimId = claim),
                 it.intent.copy(disposition = "IN_FLIGHT", dispatchClaimId = claim)) }
+            beforeCommit()
+            reserved
         }
     }
 
@@ -144,7 +151,23 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
     internal enum class HeldOutcome { REJECTED_HELD, CONFLICT_HELD, UNCERTAIN_HELD }
 
     suspend fun settle(origin: QueueDispatchLease, rows: List<ActivityPair>, receipts: List<Acceptance>,
-        heldOutcomes: Map<String, HeldOutcome>) {
+        heldOutcomes: Map<String, HeldOutcome>) = settleInternal(origin, rows, receipts, heldOutcomes, true)
+
+    /** Dispatcher owns all failure maintenance; this seam NEVER calls legacy broad quarantine. */
+    internal suspend fun settleDispatch(origin: QueueDispatchLease, rows: List<ActivityPair>, receipts: List<Acceptance>,
+        heldOutcomes: Map<String, HeldOutcome>, beforeCommit: suspend () -> Unit = {}) =
+        settleInternal(origin, rows, receipts, heldOutcomes, false, beforeCommit)
+
+    internal suspend fun admitsDispatch(origin: QueueDispatchLease): Boolean =
+        origin.coordinator === db.sessionExpiry && db.sessionExpiry.isCurrentLease(origin.selected)
+
+    /** Authorization is the original captured attempt, never the replacement login. */
+    internal suspend fun protectDispatch(rows: List<ActivityPair>) = db.withTransaction {
+        QuarantineQueuedActivities.captured(db.queuedActivityIntentDao(), proof, rows)
+    }
+
+    private suspend fun settleInternal(origin: QueueDispatchLease, rows: List<ActivityPair>, receipts: List<Acceptance>,
+        heldOutcomes: Map<String, HeldOutcome>, legacyMaintenance: Boolean, beforeCommit: suspend () -> Unit = {}) {
         val claimed = rows.map { ActivityPair(it.queue, it.intent) }
         val accepted = receipts.toList()
         val held = heldOutcomes.toMap()
@@ -168,7 +191,7 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
                         pair.intent.diagnosticCode == null && pair.intent.acceptedOutcome == null &&
                         pair.queue.syncStatus == "SYNCING" && pair.queue.dispatchReserved &&
                         !pair.queue.dispatchClaimId.isNullOrBlank() && pair.intent.dispatchClaimId == pair.queue.dispatchClaimId)
-                    unchanged(pair)
+                    unchanged(pair, ownerOnly = !legacyMaintenance)
                 }
                 val dao = db.queuedActivityIntentDao()
                 for (pair in claimed) {
@@ -182,12 +205,13 @@ internal class QueuedActivityStore(private val db: AppDatabase, private val proo
                     requireStorage(dao.settleIntent(i.activityId, i.eventId, i.tenantId, i.userId, claim, next, code, a?.outcome) == 1)
                     requireStorage(dao.settleQueue(i.activityId, i.eventId, i.tenantId, i.userId, claim, status, code) == 1)
                 }
+                beforeCommit()
                 Unit
             }
         } catch (failure: Exception) {
             // The settlement transaction has rolled back before this separate hold transaction.
             // Never perform this maintenance using a replacement account's authorization.
-            if (failure is CancellationException) throw failure
+            if (!legacyMaintenance || failure is CancellationException) throw failure
             try {
                 if (origin.coordinator === db.sessionExpiry) {
                     db.sessionExpiry.withCurrentLease(origin.selected) {
